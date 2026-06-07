@@ -1,26 +1,193 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-heading);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --background: oklch(0.985 0.003 247.86);
+  --foreground: oklch(0.21 0.034 264.665);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.034 264.665);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.034 264.665);
+  --primary: oklch(0.49 0.115 152);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.961 0.005 264);
+  --secondary-foreground: oklch(0.21 0.034 264.665);
+  --muted: oklch(0.961 0.005 264);
+  --muted-foreground: oklch(0.551 0.027 264.364);
+  --accent: oklch(0.705 0.187 47.6);
+  --accent-foreground: oklch(0.985 0 0);
+  --success: oklch(0.723 0.219 149.579);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.769 0.188 70.08);
+  --warning-foreground: oklch(0.21 0.034 264.665);
+  --destructive: oklch(0.637 0.237 25.331);
+  --border: oklch(0.928 0.006 264.531);
+  --input: oklch(0.928 0.006 264.531);
+  --ring: oklch(0.49 0.115 152);
+  --chart-1: oklch(0.49 0.115 152);
+  --chart-2: oklch(0.705 0.187 47.6);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.6 0.158 252);
+  --chart-5: oklch(0.627 0.189 305);
+  --radius: 0.75rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.21 0.034 264.665);
+  --sidebar-primary: oklch(0.49 0.115 152);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.961 0.005 264);
+  --sidebar-accent-foreground: oklch(0.21 0.034 264.665);
+  --sidebar-border: oklch(0.928 0.006 264.531);
+  --sidebar-ring: oklch(0.49 0.115 152);
+}
+
+.dark {
+  --background: oklch(0.195 0.038 265.755);
+  --foreground: oklch(0.985 0.002 247.86);
+  --card: oklch(0.295 0.043 260.031);
+  --card-foreground: oklch(0.985 0.002 247.86);
+  --popover: oklch(0.295 0.043 260.031);
+  --popover-foreground: oklch(0.985 0.002 247.86);
+  --primary: oklch(0.6 0.14 152);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.249 0.039 260.031);
+  --secondary-foreground: oklch(0.985 0.002 247.86);
+  --muted: oklch(0.249 0.039 260.031);
+  --muted-foreground: oklch(0.72 0.04 256.788);
+  --accent: oklch(0.705 0.187 47.6);
+  --accent-foreground: oklch(0.985 0 0);
+  --success: oklch(0.77 0.19 149.579);
+  --success-foreground: oklch(0.205 0.04 265.755);
+  --warning: oklch(0.83 0.189 84.429);
+  --warning-foreground: oklch(0.205 0.04 265.755);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.372 0.044 257.287);
+  --input: oklch(0.372 0.044 257.287);
+  --ring: oklch(0.6 0.14 152);
+  --chart-1: oklch(0.6 0.14 152);
+  --chart-2: oklch(0.705 0.187 47.6);
+  --chart-3: oklch(0.83 0.189 84.429);
+  --chart-4: oklch(0.65 0.158 252);
+  --chart-5: oklch(0.7 0.189 305);
+  --sidebar: oklch(0.279 0.041 260.031);
+  --sidebar-foreground: oklch(0.985 0.002 247.86);
+  --sidebar-primary: oklch(0.6 0.14 152);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.205 0.04 265.755);
+  --sidebar-accent-foreground: oklch(0.985 0.002 247.86);
+  --sidebar-border: oklch(0.372 0.044 257.287);
+  --sidebar-ring: oklch(0.6 0.14 152);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ───── Loader animations ─────────────────────────────────────────────── */
+
+/* Skeleton shimmer — a soft highlight band sweeps across, more refined than
+ * a flat pulse. Used by `<Skeleton />` and content placeholders. */
+@keyframes ahia-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Brand loader — gentle breathing pulse on the logo + ring during full-screen
+ * first loads (AuthGate / SellerShellGate). Subtle, not a tech spinner. */
+@keyframes ahia-breath {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes ahia-ring-pulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.18);
+  }
+}
+
+/* Indeterminate progress sweep for UploadOverlay. The bar segment slides
+   across the track left-to-right and loops; reads as "active, working"
+   without claiming false specificity about how far along we are. */
+@keyframes ahia-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
 }
