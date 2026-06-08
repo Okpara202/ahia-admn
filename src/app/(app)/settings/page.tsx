@@ -1,5 +1,6 @@
 import { Typography } from "@/components/Typography";
 import { ChangePasswordForm } from "./_components/ChangePasswordForm";
+import { TwoFactorCard } from "./_components/TwoFactorCard";
 
 export const metadata = { title: "Settings — Ahia Admin" };
 
@@ -9,11 +10,11 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-2">
         <Typography variant="heading-h1">Settings</Typography>
         <Typography variant="body-md" className="text-muted-foreground">
-          Manage your account security. Backup-code count and 2FA reset arrive in
-          a later phase.
+          Manage your account security.
         </Typography>
       </div>
       <ChangePasswordForm />
+      <TwoFactorCard />
     </div>
   );
 }

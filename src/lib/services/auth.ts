@@ -37,9 +37,13 @@ export async function completeTwoFactorSetup(
   setupToken: string,
   totpCode: string
 ): Promise<TwoFactorSetupResult> {
+  // The contract carries setupToken in the body; the GET counterpart also
+  // authenticates via a Bearer header. Send both so the request is accepted
+  // whichever the backend reads — harmless if the header is ignored.
   const { data } = await apiClient().post<TwoFactorSetupResult>(
     "/admin/auth/2fa/setup",
-    { setupToken, totpCode }
+    { setupToken, totpCode },
+    { headers: { Authorization: `Bearer ${setupToken}` } }
   );
   return data;
 }
@@ -73,6 +77,20 @@ export async function getMe(): Promise<AdminUser> {
     "/admin/auth/me"
   );
   return data.admin;
+}
+
+/** POST /admin/auth/2fa/regenerate-backup-codes — re-proves ownership with the
+ *  current password + a fresh TOTP code, then returns 10 new one-time codes
+ *  (the old ones are invalidated). */
+export async function regenerateBackupCodes(
+  currentPassword: string,
+  totpCode: string
+): Promise<string[]> {
+  const { data } = await apiClient().post<{ backupCodes: string[] }>(
+    "/admin/auth/2fa/regenerate-backup-codes",
+    { currentPassword, totpCode }
+  );
+  return data.backupCodes;
 }
 
 /** POST /admin/auth/change-password. Re-issues the caller's session and

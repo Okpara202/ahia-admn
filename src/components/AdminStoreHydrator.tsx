@@ -35,6 +35,10 @@ export function AdminStoreHydrator() {
         });
       })
       .catch((err) => {
+        // The admin may have signed in (via the 2FA flow's signIn()) while this
+        // request was still in flight — Render cold-starts can take 30s+. Don't
+        // clobber a fresh session with a stale guest 401.
+        if (useAdminAuthStore.getState().admin) return;
         // Genuine guest → signOut() clears state + marks ready so gates redirect.
         // Transient (5xx, cold start, network) → just mark ready so gates don't
         // hang on an infinite spinner. The interceptor handles 401-with-session.

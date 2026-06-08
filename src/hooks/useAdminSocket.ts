@@ -5,6 +5,15 @@ import type { Socket } from "socket.io-client";
 
 import { disconnectSocket, getSocket } from "@/lib/socket";
 import { useAdminAuthStore } from "@/store/adminAuthStore";
+import { useDisputeQueueStore } from "@/store/disputeQueueStore";
+import { toast } from "@/store/toastStore";
+
+interface DisputeCreatedPayload {
+  disputeId: string;
+  conversationId: string;
+  amount: number;
+  reason: string;
+}
 
 /**
  * Opens the admin Socket.io connection while signed in, tears it down on
@@ -27,20 +36,25 @@ export function useAdminSocket() {
     let cancelled = false;
     let socket: Socket | null = null;
 
+    function onDisputeCreated(p: DisputeCreatedPayload) {
+      useDisputeQueueStore.getState().bumpOpenCount();
+      toast.info("New dispute", p?.reason ? `Reason: ${p.reason}` : undefined);
+    }
+
     getSocket()
       .then((s) => {
         if (cancelled) return;
         socket = s;
-        // Phase 2: s.on("dispute:created", ...), etc.
+        s.on("dispute:created", onDisputeCreated);
       })
       .catch(() => {
-        // Socket auth can fail on the cross-origin prototype; HTTP still works.
-        // Non-fatal in Phase 1 — don't surface a toast.
+        // Socket auth can fail; HTTP still works. Non-fatal — no toast.
       });
 
     return () => {
       cancelled = true;
-      void socket;
+      if (!socket) return;
+      socket.off("dispute:created", onDisputeCreated);
     };
   }, [isAuthed]);
 }

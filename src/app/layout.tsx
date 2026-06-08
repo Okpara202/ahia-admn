@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter, Geist_Mono } from "next/font/google";
 
-import { AdminStoreHydrator } from "@/components/AdminStoreHydrator";
 import { Toaster } from "@/components/Toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
@@ -47,7 +46,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <AdminStoreHydrator />
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
       </body>

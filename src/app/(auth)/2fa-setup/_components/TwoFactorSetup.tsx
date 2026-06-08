@@ -2,21 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import Link from "next/link";
 
-import { Input } from "@/components/Input";
 import { PageLoader } from "@/components/PageLoader";
 import { Typography } from "@/components/Typography";
-import { Button } from "@/components/ui/button";
-import { extractApiError } from "@/lib/api";
+import { extractApiError, isUnauthorized } from "@/lib/api";
 import {
   completeTwoFactorSetup,
   getMe,
   getTwoFactorSetup,
 } from "@/lib/services/auth";
+import { BackupCodes } from "@/components/BackupCodes";
 import { useAdminAuthStore } from "@/store/adminAuthStore";
 import type { TwoFactorSetupInfo } from "@/types";
-import { BackupCodes } from "./BackupCodes";
+import { SetupScanStep } from "./SetupScanStep";
 
 export function TwoFactorSetup({ token }: { token: string }) {
   const router = useRouter();
@@ -27,6 +26,7 @@ export function TwoFactorSetup({ token }: { token: string }) {
   const [code, setCode] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
 
   useEffect(() => {
@@ -54,8 +54,15 @@ export function TwoFactorSetup({ token }: { token: string }) {
       const res = await completeTwoFactorSetup(token, code.trim());
       setBackupCodes(res.backupCodes);
     } catch (err) {
-      const apiErr = extractApiError(err);
-      setVerifyError(apiErr?.message ?? "That code didn't match. Try again.");
+      // A 401 here is the setup token being rejected (expired 10-min JWT), not a
+      // wrong code — surface that distinctly so the admin re-logs in instead of
+      // retrying a code that can never work.
+      if (isUnauthorized(err)) {
+        setExpired(true);
+      } else {
+        const apiErr = extractApiError(err);
+        setVerifyError(apiErr?.message ?? "That code didn't match. Try again.");
+      }
       setVerifying(false);
     }
   }
@@ -83,59 +90,34 @@ export function TwoFactorSetup({ token }: { token: string }) {
     return <BackupCodes codes={backupCodes} onContinue={finish} />;
   }
 
+  if (expired) {
+    return (
+      <div className="flex flex-col gap-3">
+        <Typography variant="heading-h2">Setup session expired</Typography>
+        <Typography variant="body-md" className="text-muted-foreground">
+          The 2FA setup link is only valid for a few minutes. Sign in again to
+          get a fresh QR code, then enter the code quickly.
+        </Typography>
+        <Link
+          href="/login"
+          className="text-primary underline-offset-4 hover:underline"
+        >
+          Back to sign in
+        </Link>
+      </div>
+    );
+  }
+
   if (!setup) return <PageLoader fullScreen={false} />;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Typography variant="display-md">Set up 2FA</Typography>
-        <Typography variant="body-md" className="text-muted-foreground">
-          Scan this with Google Authenticator (or any TOTP app), then enter the
-          6-digit code it shows.
-        </Typography>
-      </div>
-
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-5">
-        <Image
-          src={setup.qrDataUrl}
-          alt="2FA QR code"
-          width={180}
-          height={180}
-          unoptimized
-          className="rounded-lg bg-white p-2"
-        />
-        <div className="flex flex-col items-center gap-1">
-          <Typography variant="caption" className="text-muted-foreground">
-            Or enter this key manually
-          </Typography>
-          <Typography variant="price-sm" className="select-all text-center">
-            {setup.secret}
-          </Typography>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <Input
-          label="6-digit code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-          onKeyDown={(e) => e.key === "Enter" && handleVerify()}
-          placeholder="123456"
-          error={verifyError ?? undefined}
-        />
-        <Button
-          variant="cta"
-          size="lg"
-          className="rounded-full"
-          onClick={handleVerify}
-          disabled={code.trim().length < 6 || verifying}
-        >
-          {verifying ? "Verifying…" : "Verify & continue"}
-        </Button>
-      </div>
-    </div>
+    <SetupScanStep
+      setup={setup}
+      code={code}
+      onCodeChange={setCode}
+      verifying={verifying}
+      verifyError={verifyError}
+      onVerify={handleVerify}
+    />
   );
 }

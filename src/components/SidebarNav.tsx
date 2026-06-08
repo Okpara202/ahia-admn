@@ -15,6 +15,7 @@ import {
 import { Typography } from "@/components/Typography";
 import { cn } from "@/lib/utils";
 import { useAdminAuthStore } from "@/store/adminAuthStore";
+import { useDisputeQueueStore } from "@/store/disputeQueueStore";
 
 interface NavItem {
   href: string;
@@ -41,6 +42,7 @@ interface SidebarNavProps {
 export function SidebarNav({ onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
   const role = useAdminAuthStore((s) => s.admin?.role);
+  const openCount = useDisputeQueueStore((s) => s.openCount);
 
   const items = NAV_ITEMS.filter(
     (item) => !item.superOnly || role === "super_admin"
@@ -72,6 +74,13 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
             >
               {item.label}
             </Typography>
+            {item.href === "/disputes" && openCount > 0 && (
+              <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-warning/20 px-1.5 py-0.5">
+                <Typography variant="label-sm" className="text-warning">
+                  {openCount}
+                </Typography>
+              </span>
+            )}
           </Link>
         );
       })}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { LogOut, Menu, Settings as SettingsIcon } from "lucide-react";
 
+import { Avatar } from "@/components/Avatar";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Typography } from "@/components/Typography";
@@ -71,11 +72,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon-sm" aria-label="Account menu">
-              <span className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground">
-                <Typography variant="label-sm">
-                  {admin?.name?.charAt(0).toUpperCase() ?? "A"}
-                </Typography>
-              </span>
+              <Avatar name={admin?.name ?? "A"} size={28} />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
