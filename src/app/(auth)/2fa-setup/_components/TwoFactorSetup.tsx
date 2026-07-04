@@ -54,13 +54,17 @@ export function TwoFactorSetup({ token }: { token: string }) {
       const res = await completeTwoFactorSetup(token, code.trim());
       setBackupCodes(res.backupCodes);
     } catch (err) {
-      // A 401 here is the setup token being rejected (expired 10-min JWT), not a
-      // wrong code — surface that distinctly so the admin re-logs in instead of
-      // retrying a code that can never work.
-      if (isUnauthorized(err)) {
+      const apiErr = extractApiError(err);
+      // Backend returns a wrong 6-digit code as 401 `invalid_totp` — let them
+      // retry on the form. Only a *different* 401 (the setup token genuinely
+      // expired) gets the "session expired" screen.
+      if (apiErr?.code === "invalid_totp") {
+        setVerifyError(
+          "That code didn't match. Make sure your authenticator's time is correct, then try the current code."
+        );
+      } else if (isUnauthorized(err)) {
         setExpired(true);
       } else {
-        const apiErr = extractApiError(err);
         setVerifyError(apiErr?.message ?? "That code didn't match. Try again.");
       }
       setVerifying(false);
